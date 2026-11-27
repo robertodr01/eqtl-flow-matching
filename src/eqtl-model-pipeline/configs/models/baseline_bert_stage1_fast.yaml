@@ -1,0 +1,68 @@
+runtime:
+  device: auto
+  stage_name: baseline_bert_stage1_direction_fast
+
+data:
+  standardize_beta: true
+
+model:
+  embedding_dim: 16
+  conv_channels: 128
+  conv_layers: 4
+  kernel_size: 9
+  dropout: 0.10
+  hidden_dim: 384
+  sigma_min: 0.0001
+  sigma_max: 5.0
+  use_gene_id_embedding: false
+  gene_hash_buckets: 4096
+  gene_embedding_dim: 16
+
+training:
+  stage: direction
+  batch_size: 128
+  epochs: 12
+  learning_rate: 0.0003
+  weight_decay: 0.00001
+  lambda_effect: 0.0
+  lambda_sigma: 0.0
+  lambda_direction: 1.0
+  measurement_se_floor: 0.0001
+  direction_margin: 0.0
+  confidence_weight: none
+  confidence_weight_alpha: 1.0
+  max_confidence_weight: 1.0
+  selection_metric: val/loss_direction
+  stage1_monitor_metric: val/loss_direction
+  early_stopping_patience: 3
+  early_stopping_min_delta: 0.0005
+  grad_clip_norm: 1.0
+  num_workers: 4
+  progress_interval: 25
+
+search:
+  enabled: true
+  method: bayes
+  metric:
+    name: val/loss_direction
+    goal: minimize
+  parameters:
+    model.conv_channels:
+      values: [128, 192]
+    model.conv_layers:
+      values: [2, 4]
+    model.hidden_dim:
+      values: [256, 384]
+    model.dropout:
+      min: 0.05
+      max: 0.15
+    model.gene_embedding_dim:
+      values: [8, 16]
+    training.learning_rate:
+      min: 0.0001
+      max: 0.0008
+      distribution: log_uniform_values
+    training.weight_decay:
+      values: [0.0, 0.000001, 0.00001]
+    training.batch_size:
+      values: [96, 128]

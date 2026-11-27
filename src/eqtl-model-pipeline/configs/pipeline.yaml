@@ -1,0 +1,94 @@
+pipeline:
+  default_model: cnn
+  run_name: whole_blood_v1
+  seed: 1337
+
+prep:
+  service: prep_batch
+  config_path: /workspace/configs/prep/eda.yaml
+  split: random
+  finemap: none
+  dataset_ready_marker: /workspace/data/processed/PREPARED_READY
+
+data:
+  # dataset_path: /workspace/data/processed/whole_blood_snv_windows.parquet
+  # summary_path: /workspace/data/processed/whole_blood_snv_windows.summary.json
+  dataset_path: /workspace/data/processed/whole_blood_snv_windows_random_split.parquet
+  summary_path: /workspace/data/processed/whole_blood_snv_windows_random_split.summary.json
+  split_column: split
+  target_column: beta
+  feature_mode: sequence
+
+outputs:
+  root_dir: /workspace/artifacts
+  model_dir: /workspace/artifacts/models
+  results_dir: /workspace/artifacts/results
+  cache_dir: /workspace/artifacts/cache
+
+tracking:
+  wandb_enabled: true
+  project: eqtl-blood
+  entity: robertodr-
+  tags: ["whole_blood", "staged_direction"]
+
+models:
+  cnn:
+    service: trainer_cnn
+    model_family: staged_conditional_eqtl
+    config_path: /workspace/configs/models/cnn.yaml
+  cnn_stage2:
+    service: trainer_cnn
+    model_family: staged_conditional_eqtl
+    config_path: /workspace/configs/models/cnn_stage2.yaml
+  cnn_stage3:
+    service: trainer_cnn
+    model_family: staged_conditional_eqtl
+    config_path: /workspace/configs/models/cnn_stage3.yaml
+  baseline_cnn:
+    service: trainer_baseline_cnn
+    model_family: baseline_gaussian_cnn
+    config_path: /workspace/configs/models/baseline_cnn.yaml
+  baseline_cnn_stage1:
+    service: trainer_baseline_cnn
+    model_family: baseline_gaussian_cnn
+    config_path: /workspace/configs/models/baseline_cnn.yaml
+  baseline_cnn_stage1_fast:
+    service: trainer_baseline_cnn
+    model_family: baseline_gaussian_cnn
+    config_path: /workspace/configs/models/baseline_cnn_stage1_fast.yaml
+  baseline_cnn_stage2:
+    service: trainer_baseline_cnn
+    model_family: baseline_gaussian_cnn
+    config_path: /workspace/configs/models/baseline_cnn_stage2.yaml
+  bert:
+    service: trainer_bert
+    model_family: transformer_conditional_eqtl
+    config_path: /workspace/configs/models/bert_stage1.yaml
+  bert_stage1:
+    service: trainer_bert
+    model_family: transformer_conditional_eqtl
+    config_path: /workspace/configs/models/bert_stage1.yaml
+  bert_stage2:
+    service: trainer_bert
+    model_family: transformer_conditional_eqtl
+    config_path: /workspace/configs/models/bert_stage2.yaml
+  bert_stage3:
+    service: trainer_bert
+    model_family: transformer_conditional_eqtl
+    config_path: /workspace/configs/models/bert_stage3.yaml
+  baseline_bert:
+    service: trainer_baseline_bert
+    model_family: baseline_gaussian_bert
+    config_path: /workspace/configs/models/baseline_bert.yaml
+  baseline_bert_stage1:
+    service: trainer_baseline_bert
+    model_family: baseline_gaussian_bert
+    config_path: /workspace/configs/models/baseline_bert.yaml
+  baseline_bert_stage1_fast:
+    service: trainer_baseline_bert
+    model_family: baseline_gaussian_bert
+    config_path: /workspace/configs/models/baseline_bert_stage1_fast.yaml
+  baseline_bert_stage2:
+    service: trainer_baseline_bert
+    model_family: baseline_gaussian_bert
+    config_path: /workspace/configs/models/baseline_bert_stage2.yaml

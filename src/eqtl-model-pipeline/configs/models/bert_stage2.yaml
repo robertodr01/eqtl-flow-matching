@@ -1,0 +1,89 @@
+runtime:
+  device: auto
+  stage_name: bert_stage2_allele_selection
+
+data:
+  standardize_beta: true
+
+model:
+  embedding_dim: 16
+  conv_channels: 128
+  conv_layers: 4
+  kernel_size: 9
+  dropout: 0.20
+  hidden_dim: 256
+  use_tss_distance: true
+  use_maf: true
+  use_gene_id_embedding: false
+  gene_hash_buckets: 4096
+  gene_embedding_dim: 16
+  use_effect_head: true
+  use_uncertainty_head: true
+  mixture_components: 3
+  allele_distribution_temperature: 1.0
+  allele_distribution_delta: 0.000001
+  allele_utility_probability_power: 1.0
+  allele_utility_magnitude_power: 0.25
+  sigma_min: 0.0001
+  sigma_max: 5.0
+
+training:
+  stage: allele
+  stage1_checkpoint_path:
+  batch_size: 192
+  epochs: 10
+  stage2_learning_rate: 0.00003
+  weight_decay: 0.00001
+  lambda_allele: 0.5
+  lambda_effect: 1.0
+  lambda_direction: 1.0
+  lambda_calibration: 0.1
+  lambda_entropy: 0.01
+  lambda_sigma: 0.0
+  measurement_se_floor: 0.0001
+  effect_loss: mixture_nll
+  direction_margin: 0.0
+  allele_warmup_epochs: 2
+  confidence_weight: inverse_variance
+  confidence_weight_alpha: 1.0
+  max_confidence_weight: 100.0
+  selection_metric: val/selection_score
+  stage2_monitor_metric: val/selection_score
+  selection_beta_weight: 1.0
+  selection_allele_weight: 0.5
+  early_stopping_patience: 3
+  early_stopping_min_delta: 0.0001
+  grad_clip_norm: 1.0
+  num_workers: 4
+  progress_interval: 25
+
+search:
+  enabled: true
+  method: bayes
+  metric:
+    name: val/selection_score
+    goal: minimize
+  parameters:
+    model.allele_distribution_temperature:
+      min: 0.25
+      max: 2.0
+    model.allele_utility_magnitude_power:
+      values: [0.0, 0.25, 0.5, 1.0]
+    training.stage2_learning_rate:
+      min: 0.000001
+      max: 0.0001
+      distribution: log_uniform_values
+    training.weight_decay:
+      min: 0.000001
+      max: 0.001
+      distribution: log_uniform_values
+    training.lambda_allele:
+      values: [0.1, 0.3, 0.5, 1.0]
+    training.lambda_calibration:
+      values: [0.0, 0.1, 0.25]
+    training.lambda_entropy:
+      values: [0.0, 0.01, 0.03]
+    training.confidence_weight_alpha:
+      values: [0.25, 0.5, 1.0]
+    training.batch_size:
+      values: [96, 192, 384]

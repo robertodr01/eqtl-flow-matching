@@ -1,0 +1,65 @@
+runtime:
+  device: auto
+  stage_name: baseline_cnn_stage2_gaussian
+
+data:
+  standardize_beta: true
+
+model:
+  embedding_dim: 16
+  conv_channels: 128
+  conv_layers: 4
+  kernel_size: 9
+  dropout: 0.20
+  hidden_dim: 256
+  sigma_min: 0.0001
+  sigma_max: 5.0
+  use_gene_id_embedding: false
+  gene_hash_buckets: 4096
+  gene_embedding_dim: 16
+
+training:
+  stage: effect
+  effect_only: false
+  batch_size: 256
+  epochs: 20
+  learning_rate: 0.0001
+  stage2_learning_rate: 0.0001
+  weight_decay: 0.0003
+  lambda_effect: 1.0
+  lambda_sigma: 1.0
+  lambda_direction: 0.0
+  measurement_se_floor: 0.0001
+  direction_margin: 0.0
+  confidence_weight: none
+  confidence_weight_alpha: 1.0
+  max_confidence_weight: 1.0
+  selection_metric: val/loss
+  stage2_monitor_metric: val/loss
+  early_stopping_patience: 4
+  early_stopping_min_delta: 0.0005
+  grad_clip_norm: 1.0
+  num_workers: 4
+  progress_interval: 25
+
+search:
+  enabled: true
+  method: bayes
+  metric:
+    name: val/loss
+    goal: minimize
+  parameters:
+    training.lambda_sigma:
+      values: [0.1, 0.3, 1.0, 3.0]
+    training.measurement_se_floor:
+      values: [0.00001, 0.0001, 0.001]
+    training.stage2_learning_rate:
+      min: 0.000001
+      max: 0.0003
+      distribution: log_uniform_values
+    training.weight_decay:
+      min: 0.000001
+      max: 0.01
+      distribution: log_uniform_values
+    training.batch_size:
+      values: [128, 256, 512]

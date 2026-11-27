@@ -1,0 +1,100 @@
+runtime:
+  device: auto
+  stage_name: stage1_direction
+
+data:
+  standardize_beta: true
+
+model:
+  embedding_dim: 16
+  conv_channels: 128
+  conv_layers: 4
+  kernel_size: 9
+  dropout: 0.20
+  hidden_dim: 256
+  use_tss_distance: true
+  use_maf: true
+  use_gene_id_embedding: false
+  gene_hash_buckets: 4096
+  gene_embedding_dim: 16
+  use_effect_head: true
+  use_uncertainty_head: true
+  mixture_components: 3
+  allele_distribution_temperature: 1.0
+  allele_distribution_delta: 0.000001
+  allele_utility_probability_power: 1.0
+  allele_utility_magnitude_power: 0.0
+  sigma_min: 0.0001
+  sigma_max: 5.0
+
+training:
+  stage: direction
+  batch_size: 256
+  epochs: 20
+  learning_rate: 0.001
+  weight_decay: 0.0003
+  lambda_effect: 1.0
+  lambda_direction: 1.0
+  lambda_calibration: 0.1
+  lambda_entropy: 0.01
+  measurement_se_floor: 0.0001
+  effect_loss: mixture_nll
+  direction_margin: 0.0
+  confidence_weight: inverse_variance
+  confidence_weight_alpha: 1.0
+  max_confidence_weight: 100.0
+  selection_metric: val/loss
+  stage1_monitor_metric: val/loss
+  early_stopping_patience: 4
+  early_stopping_min_delta: 0.0005
+  grad_clip_norm: 1.0
+  num_workers: 4
+  progress_interval: 25
+
+search:
+  enabled: true
+  method: bayes
+  metric:
+    name: val/loss
+    goal: minimize
+  parameters:
+    training.direction_margin:
+      values: [0.0, 0.005, 0.01, 0.02]
+    training.lambda_direction:
+      values: [0.5, 1.0, 2.0]
+    training.lambda_calibration:
+      values: [0.0, 0.05, 0.1, 0.25]
+    training.lambda_entropy:
+      values: [0.0, 0.005, 0.01, 0.03]
+    training.measurement_se_floor:
+      values: [0.00001, 0.0001, 0.001]
+    training.max_confidence_weight:
+      values: [25.0, 50.0, 100.0]
+    training.confidence_weight_alpha:
+      values: [0.25, 0.5, 1.0]
+    model.mixture_components:
+      values: [1, 3, 5]
+    model.allele_distribution_temperature:
+      min: 0.25
+      max: 2.0
+    model.conv_channels:
+      values: [64, 128, 192]
+    model.conv_layers:
+      values: [2, 3, 4]
+    model.kernel_size:
+      values: [5, 7, 9]
+    model.hidden_dim:
+      values: [128, 256, 384]
+    model.dropout:
+      min: 0.05
+      max: 0.40
+    training.learning_rate:
+      min: 0.00001
+      max: 0.001
+      distribution: log_uniform_values
+    training.weight_decay:
+      min: 0.000001
+      max: 0.01
+      distribution: log_uniform_values
+    training.batch_size:
+      values: [128, 256, 512]

@@ -1,0 +1,109 @@
+services:
+  prep_batch:
+    build:
+      context: ./services/prep
+      dockerfile: Dockerfile
+    environment:
+      PIPELINE_PREP_CONFIG: ${PIPELINE_PREP_CONFIG:-/workspace/configs/prep/eda.yaml}
+      PIPELINE_PREP_SPLIT: ${PIPELINE_PREP_SPLIT:-random}
+      PIPELINE_PREP_FINEMAP: ${PIPELINE_PREP_FINEMAP:-none}
+    volumes:
+      - ./configs:/workspace/configs
+      - ./data:/workspace/data
+      - ./artifacts:/workspace/artifacts
+      - ./services/prep:/workspace/services/prep
+    working_dir: /workspace/services/prep
+    command: ["bash", "run_all.sh"]
+
+  prep_notebook:
+    build:
+      context: ./services/prep
+      dockerfile: Dockerfile
+    environment:
+      PIPELINE_PREP_CONFIG: ${PIPELINE_PREP_CONFIG:-/workspace/configs/prep/eda.yaml}
+      PIPELINE_PREP_SPLIT: ${PIPELINE_PREP_SPLIT:-random}
+      PIPELINE_PREP_FINEMAP: ${PIPELINE_PREP_FINEMAP:-none}
+    stdin_open: true
+    tty: true
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./configs:/workspace/configs
+      - ./data:/workspace/data
+      - ./artifacts:/workspace/artifacts
+      - ./services/prep:/workspace/services/prep
+    working_dir: /workspace/services/prep
+    command: ["bash", "docker-entrypoint.sh"]
+    profiles: ["notebook"]
+
+  trainer_cnn:
+    build:
+      context: ./services/trainer-cnn
+      dockerfile: Dockerfile
+    environment:
+      PIPELINE_ACTIVE_MODEL: ${PIPELINE_ACTIVE_MODEL:-cnn}
+      PIPELINE_RUNTIME: ${PIPELINE_RUNTIME:-docker}
+      PIPELINE_WORKSPACE_ROOT: ${PIPELINE_WORKSPACE_ROOT:-/workspace}
+      PIPELINE_RUN_SWEEP: ${PIPELINE_RUN_SWEEP:-}
+      PIPELINE_SWEEP_COUNT: ${PIPELINE_SWEEP_COUNT:-}
+    volumes:
+      - ./configs:/workspace/configs
+      - ./data:/workspace/data
+      - ./artifacts:/workspace/artifacts
+      - ./services/trainer-cnn:/workspace/services/trainer-cnn
+    working_dir: /workspace/services/trainer-cnn
+    profiles: ["trainers"]
+
+  trainer_bert:
+    build:
+      context: ./services/trainer-bert
+      dockerfile: Dockerfile
+    environment:
+      PIPELINE_ACTIVE_MODEL: ${PIPELINE_ACTIVE_MODEL:-bert}
+      PIPELINE_RUNTIME: ${PIPELINE_RUNTIME:-docker}
+      PIPELINE_WORKSPACE_ROOT: ${PIPELINE_WORKSPACE_ROOT:-/workspace}
+      PIPELINE_RUN_SWEEP: ${PIPELINE_RUN_SWEEP:-}
+      PIPELINE_SWEEP_COUNT: ${PIPELINE_SWEEP_COUNT:-}
+    volumes:
+      - ./configs:/workspace/configs
+      - ./data:/workspace/data
+      - ./artifacts:/workspace/artifacts
+      - ./services/trainer-bert:/workspace/services/trainer-bert
+    working_dir: /workspace/services/trainer-bert
+    profiles: ["trainers"]
+
+  trainer_baseline_cnn:
+    build:
+      context: ./services/trainer-baseline-cnn
+      dockerfile: Dockerfile
+    environment:
+      PIPELINE_ACTIVE_MODEL: ${PIPELINE_ACTIVE_MODEL:-baseline_cnn}
+      PIPELINE_RUNTIME: ${PIPELINE_RUNTIME:-docker}
+      PIPELINE_WORKSPACE_ROOT: ${PIPELINE_WORKSPACE_ROOT:-/workspace}
+      PIPELINE_RUN_SWEEP: ${PIPELINE_RUN_SWEEP:-}
+      PIPELINE_SWEEP_COUNT: ${PIPELINE_SWEEP_COUNT:-}
+    volumes:
+      - ./configs:/workspace/configs
+      - ./data:/workspace/data
+      - ./artifacts:/workspace/artifacts
+      - ./services/trainer-baseline-cnn:/workspace/services/trainer-baseline-cnn
+    working_dir: /workspace/services/trainer-baseline-cnn
+    profiles: ["trainers"]
+
+  trainer_baseline_bert:
+    build:
+      context: ./services/trainer-baseline-bert
+      dockerfile: Dockerfile
+    environment:
+      PIPELINE_ACTIVE_MODEL: ${PIPELINE_ACTIVE_MODEL:-baseline_bert}
+      PIPELINE_RUNTIME: ${PIPELINE_RUNTIME:-docker}
+      PIPELINE_WORKSPACE_ROOT: ${PIPELINE_WORKSPACE_ROOT:-/workspace}
+      PIPELINE_RUN_SWEEP: ${PIPELINE_RUN_SWEEP:-}
+      PIPELINE_SWEEP_COUNT: ${PIPELINE_SWEEP_COUNT:-}
+    volumes:
+      - ./configs:/workspace/configs
+      - ./data:/workspace/data
+      - ./artifacts:/workspace/artifacts
+      - ./services/trainer-baseline-bert:/workspace/services/trainer-baseline-bert
+    working_dir: /workspace/services/trainer-baseline-bert
+    profiles: ["trainers"]

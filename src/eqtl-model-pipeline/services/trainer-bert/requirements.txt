@@ -1,0 +1,12 @@
+torch>=2.5
+numpy>=2.0
+pandas>=2.2
+pyarrow>=16.0
+scikit-learn>=1.5
+scipy>=1.13
+pyfaidx>=0.8.1
+PyYAML>=6.0
+tqdm>=4.66
+matplotlib>=3.9
+seaborn>=0.13
+wandb>=0.19

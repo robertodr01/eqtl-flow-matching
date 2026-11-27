@@ -1,0 +1,203 @@
+defaults:
+  split: chromosome
+  finemap: none
+
+data:
+  raw_dir: /workspace/data/raw
+  processed_dir: /workspace/data/processed
+  eqtl_url: https://storage.googleapis.com/gtex_analysis_v8/single_tissue_qtl_data/Whole_Blood.v8.signif_variant_gene_pairs.txt.gz
+  eqtl_archive_url: https://storage.googleapis.com/adult-gtex/bulk-qtl/v8/single-tissue-cis-qtl/GTEx_Analysis_v8_eQTL.tar
+  eqtl_archive_file: /workspace/data/raw/GTEx_Analysis_v8_eQTL.tar
+  reference_url: https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_49/GRCh38.primary_assembly.genome.fa.gz
+  ccre_url: https://www.encodeproject.org/files/ENCFF924IMH/@@download/ENCFF924IMH.bed.gz
+  eqtl_file: /workspace/data/raw/Whole_Blood.v8.signif_variant_gene_pairs.txt.gz
+  reference_fasta_gz: /workspace/data/raw/GRCh38.primary_assembly.genome.fa.gz
+  reference_fasta: /workspace/data/raw/GRCh38.primary_assembly.genome.fa
+  ccre_bed_gz: /workspace/data/raw/GRCh38-cCREs.bed.gz
+  ccre_bed_file: /workspace/data/raw/GRCh38-cCREs.bed
+  dataset_file_template: /workspace/data/processed/whole_blood_snv_windows{dataset_suffix}.parquet
+  parquet_compression: zstd
+  window: 10000
+  max_rows:
+  split_strategy: chromosome
+  random_split_seed: 1337
+  random_split_fractions:
+    train: 0.8
+    val: 0.1
+    test: 0.1
+  include_chromosomes:
+  drop_ambiguous: true
+  drop_multi_alt_sequences: true
+  ccre_filter_enabled: true
+  ccre_filter_column: ccre
+  ccre_filter_values:
+  fine_map_source: none
+  fine_map_join_columns: [variant_id, gene_id]
+  fine_map_chunksize: 250000
+  fine_map_output_columns: []
+  fine_map_intersection_methods: [caviar, caveman, dapg]
+  fine_map_intersection_min_methods: 3
+  fine_map_registry:
+    caviar:
+      source: official_tar
+      archive_url: https://storage.googleapis.com/adult-gtex/bulk-qtl/v8/fine-mapping-cis-eqtl/GTEx_v8_finemapping_CAVIAR.tar
+      archive_file: /workspace/data/raw/GTEx_v8_finemapping_CAVIAR.tar
+      file: /workspace/data/raw/GTEx_v8_CAVIAR_ALL_NOCUTOFF_with_Allele.txt.gz
+      member_pattern: CAVIAR_Results_v8_GTEx_LD_ALL_NOCUTOFF_with_Allele.txt.gz
+      metadata_project_id: adult-gtex
+      keep_column: tissue
+      keep_values: [Whole_Blood]
+      pip_column: probability
+      min_pip: 0.5
+      output_columns: [tissue, variant_id, gene_id, probability]
+      alias_map:
+        TISSUE: tissue
+        GENE: gene_id
+        eQTL: variant_id
+        Probability: probability
+    caveman:
+      source: official_tar
+      archive_url: https://storage.googleapis.com/adult-gtex/bulk-qtl/v8/fine-mapping-cis-eqtl/GTEx_v8_finemapping_CaVEMaN.tar
+      archive_file: /workspace/data/raw/GTEx_v8_finemapping_CaVEMaN.tar
+      file: /workspace/data/raw/GTEx_v8_finemapping_CaVEMaN.txt.gz
+      member_pattern: GTEx_v8_finemapping_CaVEMaN
+      metadata_project_id: adult-gtex
+      keep_column: tissue
+      keep_values: [Whole_Blood]
+      pip_column: probability
+      min_pip: 0.5
+      output_columns: [tissue, variant_id, gene_id, probability]
+      alias_map:
+        TISSUE: tissue
+        GENE: gene_id
+        eQTL: variant_id
+        Probability: probability
+    dapg:
+      source: official_tar
+      archive_url: https://storage.googleapis.com/adult-gtex/bulk-qtl/v8/fine-mapping-cis-eqtl/GTEx_v8_finemapping_DAPG.tar
+      archive_file: /workspace/data/raw/GTEx_v8_finemapping_DAPG.tar
+      file: /workspace/data/raw/GTEx_v8_finemapping_DAPG.txt.gz
+      member_pattern: GTEx_v8_finemapping_DAPG.txt.gz
+      metadata_project_id: adult-gtex
+      keep_column: tissue
+      keep_values: [Whole_Blood]
+      pip_column: pip
+      min_pip: 0.5
+      output_columns: [variant_id, gene_id, tissue, pip, cluster_id, cluster_pip]
+      alias_map:
+        tissue_id: tissue
+        variant_pip: pip
+    api:
+      source: api
+      file: /workspace/data/raw/whole_blood_fine_mapping_api.csv
+      api_url: https://gtexportal.org/api/v2/association/fineMapping
+      api_dataset_id: gtex_v8
+      api_tissue_site_detail_id: Whole_Blood
+      api_request_mode: pair
+      api_max_pairs: 5000
+      api_items_per_page: 10000
+      keep_column: rank
+      keep_values: [1]
+      output_columns: [variant_id, gene_id, gene_symbol, rank, datasetId, tissue_site_detail_id]
+      alias_map:
+        variantId: variant_id
+        gencodeId: gene_id
+        tissueSiteDetailId: tissue_site_detail_id
+        geneSymbol: gene_symbol
+    local:
+      source: local
+      file:
+      pip_column: pip
+      min_pip: 0.5
+
+  train_chromosomes: ["chr1", "chr2", "chr3", "chr4", "chr5", "chr6", "chr7", "chr8", "chr9", "chr10", "chr11"]
+  val_chromosomes: ["chr12", "chr13"]
+  test_chromosomes: ["chr14", "chr15", "chr16"]
+
+eda:
+  min_neighbour_gap_bp: 201
+  random_split_seed: 1337
+  random_split_names: ["train", "val", "test"]
+
+analysis:
+  output_dir_template: /workspace/artifacts/results/prep_signal{analysis_suffix}
+  sequence_column: ref_seq
+  flank_size: 30
+  kmer_sizes: [4, 5, 6]
+  min_kmer_count: 25
+  top_kmers: 20
+  positive_label: up
+  negative_label: down
+  motifs:
+    GATA_core: GATA
+    TAL1_Ebox: C[ACGT]{2}TG
+
+variants:
+  split:
+    chromosome:
+      dataset_suffix: ""
+      analysis_suffix: ""
+      config:
+        data:
+          split_strategy: chromosome
+          include_chromosomes:
+    random:
+      dataset_suffix: "_random_split"
+      analysis_suffix: "_random"
+      config:
+        data:
+          split_strategy: random
+          include_chromosomes: ["chr1", "chr2", "chr3", "chr4", "chr5", "chr6", "chr7", "chr8", "chr9", "chr10", "chr11", "chr12", "chr13", "chr14", "chr15", "chr16"]
+
+  finemap:
+    none:
+      dataset_suffix: ""
+      analysis_suffix: ""
+      config:
+        data:
+          fine_map_source: none
+          fine_map_output_columns: []
+    caviar:
+      dataset_suffix: "_finemap_caviar"
+      analysis_suffix: "_finemap_caviar"
+      config:
+        data:
+          fine_map_source: caviar
+          fine_map_output_columns: [tissue, variant_id, gene_id, probability]
+    caveman:
+      dataset_suffix: "_finemap_caveman"
+      analysis_suffix: "_finemap_caveman"
+      config:
+        data:
+          fine_map_source: caveman
+          fine_map_output_columns: [tissue, variant_id, gene_id, probability]
+    dapg:
+      dataset_suffix: "_finemap_dapg"
+      analysis_suffix: "_finemap_dapg"
+      config:
+        data:
+          fine_map_source: dapg
+          fine_map_output_columns: [variant_id, gene_id, pip, rank, cluster_id]
+    intersect:
+      dataset_suffix: "_finemap_intersect"
+      analysis_suffix: "_finemap_intersect"
+      config:
+        data:
+          fine_map_source: intersect
+          fine_map_intersection_methods: [caviar, caveman, dapg]
+          fine_map_intersection_min_methods: 3
+          fine_map_output_columns:
+            [variant_id, gene_id, pip_caviar, pip_caveman, pip_dapg, finemap_method_count, finemap_methods]
+    api:
+      dataset_suffix: "_finemap_api"
+      analysis_suffix: "_finemap_api"
+      config:
+        data:
+          fine_map_source: api
+          fine_map_output_columns: [variant_id, gene_id, gene_symbol, rank, datasetId, tissue_site_detail_id]
+    local:
+      dataset_suffix: "_finemap_local"
+      analysis_suffix: "_finemap_local"
+      config:
+        data:
+          fine_map_source: local

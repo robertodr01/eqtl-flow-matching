@@ -1,0 +1,38 @@
+# VCS
+.git
+.gitignore
+
+# macOS
+.DS_Store
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/*.pyo
+**/*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.jupyter/
+.mplconfig/
+
+# Local notebook and experiment outputs
+notebooks/outputs/
+notebooks/checkpoints/
+notebooks/wandb/
+wandb/
+
+# Pipeline-generated artifacts and datasets
+artifacts/
+data/
+
+# Docs and local metadata not needed in images
+docs/

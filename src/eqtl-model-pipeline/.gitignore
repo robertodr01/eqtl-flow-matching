@@ -1,0 +1,62 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.jupyter/
+.mplconfig/
+
+# Local notebook and experiment outputs
+notebooks/outputs/
+notebooks/checkpoints/
+notebooks/wandb/
+wandb/
+**/wandb/
+outputs/
+
+# Pipeline-generated artifacts
+artifacts/
+data/raw/
+data/processed/
+
+# Generated reports and tabular/visual outputs
+*.tmp
+artifacts/**/*.csv
+artifacts/**/*.png
+artifacts/**/*.jpg
+artifacts/**/*.jpeg
+artifacts/**/*.svg
+artifacts/**/*.webp
+outputs/**/*.csv
+outputs/**/*.png
+outputs/**/*.jpg
+outputs/**/*.jpeg
+outputs/**/*.svg
+outputs/**/*.webp
+
+# Coverage and test outputs
+.coverage
+.coverage.*
+htmlcov/
+
+# Editor files
+.vscode/
+.idea/
+
+# Logs
+*.log
